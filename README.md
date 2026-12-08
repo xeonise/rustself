@@ -6,20 +6,19 @@ A **discord.py-self-style** toolkit in Rust for automating your own Discord *use
 > restricted or banned. Use it only on your own account and at your own risk. Captchas are never
 > solved automatically; they come back as an error / `Failure::Challenged`.
 
-Two backends:
+Engine: the crates in `crates/` (`discord-api`, `discord-gateway`, `client-core`, `discord-protocol`, `model`,
+`session-cache`; origin in [NOTICE.md](NOTICE.md)):
 
-| | `full` (default) | `lite` (`--features lite`) |
-|---|---|---|
-| Engine | the workspace crates in `crates/`: `discord-api`, `discord-gateway`, `client-core`, `discord-protocol`, `model`, `session-cache` (origin: see [NOTICE.md](NOTICE.md)) | small reqwest + tungstenite implementation |
-| TLS / HTTP2 | Chromium 152 fingerprint (`wreq` + BoringSSL), desktop headers, installation ID, live build number | plain rustls, desktop headers |
-| Gateway | zlib-stream, desktop IDENTIFY, RESUME **and** fresh-session recovery budget, presence/AFK | zlib-stream, IDENTIFY, RESUME |
-| API surface | the full command set (`Command` → `Event`): messages, edits, reactions, DMs, invites, profile, servers, roles, forums, polls, search, GIFs, stickers, interactions, … | ~25 typed REST calls + raw `request()` |
-| Build | needs `cmake`, `clang`, `perl` (BoringSSL); first build ≈ 2–3 min | pure Rust |
-| Tests | ~580 unit tests in the engine crates; **not run against live Discord** | mock REST + mock gateway end-to-end tests |
+* REST and gateway with a Chromium 152 TLS/HTTP2 fingerprint (`wreq` + BoringSSL), desktop headers,
+  installation ID and live build number;
+* zlib-stream gateway, desktop IDENTIFY, RESUME and fresh-session recovery, presence/AFK;
+* the full command set (`Command` → `Event`): messages, edits, reactions, DMs, invites, profile, servers,
+  roles, forums, polls, search, GIFs, stickers, interactions, …
+* needs `cmake`, `clang` and `perl` to build BoringSSL; the first build takes 2–3 minutes.
 
 Rust **1.100.1** is pinned (`rust-toolchain.toml`).
 
-## Full backend
+## Usage
 
 ```rust
 use rustself::full::{Account, Event};
@@ -50,22 +49,15 @@ async fn main() -> Result<(), rustself::full::Failure> {
 * **Everything else:** build a `Command` and call `account.execute(command).await` — the whole REST
   surface (see `client_core::Command`). `account.api()` exposes the raw `DiscordApi`.
 
-## Lite backend
-
-`rustself::lite` — `Client`, `Http`, gateway with auto-reconnect/RESUME, typed REST helpers and
-`Http::request(method, path, json)` for any endpoint. See `examples/lite_bot.rs`;
-`cargo test --features lite` runs the mock-server end-to-end tests (IDENTIFY, zlib-stream, drop → RESUME,
-429 retry, fatal close code).
-
 ## Layout
 
 ```
-src/full.rs      facade over the engine crates      src/lite/   self-contained backend
+src/full.rs      the `Account` facade over the engine crates
 crates/          engine: client-core, model, session-cache, discord-api, discord-gateway, discord-protocol
 Cargo.toml       workspace root ([workspace.dependencies] for the crates, wreq/btls patches)
 ```
 
-`cargo test --workspace --features lite` runs everything. Don't use `cargo fmt --all`: the engine crates are
+`cargo test --workspace` runs everything (~590 tests; none talk to Discord). Don't use `cargo fmt --all`: the engine crates are
 formatted with tabs (no rustfmt.toml here) — use `cargo fmt -p rustself`.
 
 ## Status / caveats
@@ -73,7 +65,7 @@ formatted with tabs (no rustfmt.toml here) — use `cargo fmt -p rustself`.
 * Nothing has been verified against live Discord (no token, and the build sandbox blocks Discord hosts).
   The engine's own note: *"Normal-user Identify remains live-unverified"*. Protocol shapes follow a recording
   of desktop client 0.0.423 (2026-11) and may drift.
-* No voice, no captcha solving. The `lite` websocket does not honour proxy env vars.
+* No voice, no captcha solving.
 * Third-party crates are fetched by cargo: crates.io, and the git revisions of `wreq`, `btls` and `wreq-util`
   (`[patch.crates-io]` in `Cargo.toml`).
 
