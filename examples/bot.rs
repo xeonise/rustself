@@ -1,14 +1,14 @@
 //! `DISCORD_TOKEN=... cargo run --example bot`
 //!
-//! Account bot (full backend): acts only on *your own* messages (self-commands).
+//! Account bot: acts only on *your own* messages (self-commands).
 //!   !ping  -> edits your message to "pong"
 //!   !react -> reacts with 👍
 //!   !idle  -> sets status to idle with a custom status
 
-use rustself::full::{Account, Event, PresenceStatus};
+use rustself::{Account, Event, PresenceStatus};
 
 #[tokio::main]
-async fn main() -> Result<(), rustself::full::Failure> {
+async fn main() -> Result<(), rustself::Failure> {
     let token = std::env::var("DISCORD_TOKEN").expect("set DISCORD_TOKEN");
     let account = Account::login(token).await?;
 

@@ -21,10 +21,10 @@ Rust **1.100.1** is pinned (`rust-toolchain.toml`).
 ## Usage
 
 ```rust
-use rustself::full::{Account, Event};
+use rustself::{Account, Event};
 
 #[tokio::main]
-async fn main() -> Result<(), rustself::full::Failure> {
+async fn main() -> Result<(), rustself::Failure> {
     let account = Account::login(std::env::var("DISCORD_TOKEN").unwrap()).await?;
     account.run(|acct, event| async move {
         if let Event::Message(m) = &event {
@@ -52,7 +52,7 @@ async fn main() -> Result<(), rustself::full::Failure> {
 ## Layout
 
 ```
-src/full.rs      the `Account` facade over the engine crates
+src/account.rs   the `Account` facade (re-exported at the crate root)
 crates/          engine: client-core, model, session-cache, discord-api, discord-gateway, discord-protocol
 Cargo.toml       workspace root ([workspace.dependencies] for the crates, wreq/btls patches)
 ```

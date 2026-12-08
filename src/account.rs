@@ -1,4 +1,4 @@
-//! Account automation on top of the engine crates in `crates/`.
+//! The [`Account`] facade: login, gateway events and typed helpers on top of the engine crates.
 //!
 //! Everything below the facade lives there: `discord-api` (REST with the Chromium TLS/HTTP2
 //! fingerprint and desktop headers), `discord-gateway` (zlib-stream gateway, desktop IDENTIFY,
@@ -7,8 +7,8 @@
 //! anything without a helper, build a [`Command`] and call [`Account::execute`].
 //!
 //! ```no_run
-//! # async fn demo() -> Result<(), rustself::full::Failure> {
-//! use rustself::full::{Account, Event};
+//! # async fn demo() -> Result<(), rustself::Failure> {
+//! use rustself::{Account, Event};
 //!
 //! let account = Account::login(std::env::var("DISCORD_TOKEN").unwrap()).await?;
 //! account
